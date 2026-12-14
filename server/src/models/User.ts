@@ -8,6 +8,8 @@ export interface IUser extends Document {
   role: UserRole;
   phone?: string;
   isActive: boolean;
+  resetPasswordToken?: string;
+  resetPasswordExpires?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -20,6 +22,8 @@ const UserSchema = new Schema<IUser>(
     role: { type: String, enum: ["ADMIN", "STUDENT"], default: "STUDENT" },
     phone: { type: String, trim: true },
     isActive: { type: Boolean, default: true },
+    resetPasswordToken: { type: String },
+    resetPasswordExpires: { type: Date },
   },
   {
     timestamps: true,
@@ -32,6 +36,8 @@ UserSchema.set("toJSON", {
     delete ret._id;
     delete ret.__v;
     delete ret.passwordHash;
+    delete ret.resetPasswordToken;
+    delete ret.resetPasswordExpires;
     return ret;
   },
 });

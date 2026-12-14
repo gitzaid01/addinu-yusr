@@ -2,6 +2,25 @@ import { Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { AuthRequest, AuthPayload } from "../types";
 
+export const optionalAuth = (req: AuthRequest, _res: Response, next: NextFunction): void => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    next();
+    return;
+  }
+
+  const token = authHeader.split(" ")[1];
+  const secret = process.env.JWT_SECRET || "tawtheeq_jwt_super_secret_key_1446_ah";
+
+  try {
+    const decoded = jwt.verify(token, secret) as AuthPayload;
+    req.user = decoded;
+  } catch {
+    // ignore invalid optional token
+  }
+  next();
+};
+
 export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction): void => {
   const authHeader = req.headers.authorization;
 

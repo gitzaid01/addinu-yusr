@@ -8,6 +8,7 @@ import { Enrollment } from "../models/Enrollment";
 import { Attendance } from "../models/Attendance";
 import { CompletionRecord } from "../models/CompletionRecord";
 import { AdminContent } from "../models/AdminContent";
+import { CommunityPost } from "../models/CommunityPost";
 
 describe("Islamic Institute Platform API Integration Tests", () => {
   let adminToken: string;
@@ -31,6 +32,7 @@ describe("Islamic Institute Platform API Integration Tests", () => {
       await Attendance.deleteMany({});
       await CompletionRecord.deleteMany({});
       await AdminContent.deleteMany({});
+      await CommunityPost.deleteMany({});
     } catch (err) {
       console.warn("MongoDB connection skipped or not active locally:", err);
     }
@@ -44,6 +46,7 @@ describe("Islamic Institute Platform API Integration Tests", () => {
       await Attendance.deleteMany({});
       await CompletionRecord.deleteMany({});
       await AdminContent.deleteMany({});
+      await CommunityPost.deleteMany({});
       await mongoose.connection.close();
     }
   }, 30000);
@@ -316,5 +319,145 @@ describe("Islamic Institute Platform API Integration Tests", () => {
     expect(s2DashRes.status).toBe(200);
     expect(s2DashRes.body.data.student.email).toBe("student2@test.com");
     expect(s2DashRes.body.data.stats.enrolledCourses).toBe(0);
+  });
+
+  // 17. Forgot Password & Reset Password Flow
+  it("should reset student password via forgot-password and reset-password", async () => {
+    if (mongoose.connection.readyState === 0) return;
+
+    const forgotRes = await request(app)
+      .post("/api/auth/forgot-password")
+      .send({ email: "student1@test.com" });
+    expect(forgotRes.status).toBe(200);
+    const resetCode = forgotRes.body.data.resetCode;
+    expect(resetCode).toBeDefined();
+
+    const resetRes = await request(app).post("/api/auth/reset-password").send({
+      email: "student1@test.com",
+      token: resetCode,
+      newPassword: "NewStudentPassword123!",
+    });
+    expect(resetRes.status).toBe(200);
+
+    const loginRes = await request(app).post("/api/auth/login").send({
+      email: "student1@test.com",
+      password: "NewStudentPassword123!",
+    });
+    expect(loginRes.status).toBe(200);
+  });
+
+  // 18. Admin creates user manually & enrolls into course
+  it("should allow admin to create a new student and enroll them, and block non-admins", async () => {
+    if (mongoose.connection.readyState === 0) return;
+
+    const denied = await request(app)
+      .post("/api/admin/users")
+      .set("Authorization", `Bearer ${studentToken}`)
+      .send({
+        name: "Unauthorized Create",
+        email: "unauth@test.com",
+        password: "Password123!",
+      });
+    expect(denied.status).toBe(403);
+
+    const created = await request(app)
+      .post("/api/admin/users")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        name: "Manual Student",
+        email: "manual@test.com",
+        password: "Password123!",
+        role: "STUDENT",
+        courseId: createdCourseId,
+      });
+    expect(created.status).toBe(201);
+    expect(created.body.data.user.email).toBe("manual@test.com");
+    expect(created.body.data.enrollment).toBeDefined();
+  });
+
+  // 19. Syllabus lessons, learning materials & student progress tracking
+  it("should allow admin to add syllabus & materials and enrolled student to track progress", async () => {
+    if (mongoose.connection.readyState === 0) return;
+
+    const lessonRes = await request(app)
+      .post(`/api/admin/courses/${createdCourseId}/lessons`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        lessonNumber: 1,
+        title: "Lesson 1: Foundations",
+        description: "Introduction to the course",
+        duration: "45 mins",
+      });
+    expect(lessonRes.status).toBe(201);
+    const lessonId = lessonRes.body.data.syllabus[0]._id || lessonRes.body.data.syllabus[0].id;
+
+    const matRes = await request(app)
+      .post(`/api/admin/courses/${createdCourseId}/materials`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        title: "Week 1 Study Notes",
+        type: "NOTES",
+        content: "Read pages 1-10 before class.",
+      });
+    expect(matRes.status).toBe(201);
+
+    // Enrolled student can update progress
+    const progRes = await request(app)
+      .patch(`/api/student/courses/${createdCourseId}/progress`)
+      .set("Authorization", `Bearer ${studentToken}`)
+      .send({ lessonId, completed: true });
+    expect(progRes.status).toBe(200);
+    expect(progRes.body.data.progress).toBe(100);
+
+    // Non-enrolled student cannot update progress
+    const deniedProg = await request(app)
+      .patch(`/api/student/courses/${createdCourseId}/progress`)
+      .set("Authorization", `Bearer ${student2Token}`)
+      .send({ lessonId, completed: true });
+    expect(deniedProg.status).toBe(403);
+  });
+
+  // 20. Community posts CRUD with links & sharedInfo
+  it("should allow admin to create, update links/sharedInfo, and delete community posts", async () => {
+    if (mongoose.connection.readyState === 0) return;
+
+    const createRes = await request(app)
+      .post("/api/admin/community/posts")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        title: "Community Study Group",
+        category: "ANNOUNCEMENT",
+        content: "Join our weekly live recitation circle.",
+        sharedInfo: "Every Saturday after Asr",
+        links: [{ label: "WhatsApp Channel", url: "https://whatsapp.com/channel/test" }],
+        status: "PUBLISHED",
+      });
+    expect(createRes.status).toBe(201);
+    const postId = createRes.body.data.id;
+
+    const updateRes = await request(app)
+      .patch(`/api/admin/community/posts/${postId}`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        sharedInfo: "Updated timing: Sunday 10:00 AM",
+        links: [{ label: "Updated Link", url: "https://example.com/resource" }],
+      });
+    expect(updateRes.status).toBe(200);
+    expect(updateRes.body.data.sharedInfo).toBe("Updated timing: Sunday 10:00 AM");
+    expect(updateRes.body.data.links[0].label).toBe("Updated Link");
+
+    const publicRes = await request(app).get("/api/community/posts");
+    expect(publicRes.status).toBe(200);
+    expect(publicRes.body.data.length).toBeGreaterThanOrEqual(1);
+
+    const deniedDel = await request(app)
+      .delete(`/api/admin/community/posts/${postId}`)
+      .set("Authorization", `Bearer ${studentToken}`);
+    expect(deniedDel.status).toBe(403);
+
+    const delRes = await request(app)
+      .delete(`/api/admin/community/posts/${postId}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(delRes.status).toBe(200);
   });
 });

@@ -1,6 +1,12 @@
 import { Response, NextFunction } from "express";
 import { AuthRequest } from "../types";
-import { registerUser, loginUser, getUserById } from "../services/authService";
+import {
+  registerUser,
+  loginUser,
+  getUserById,
+  requestPasswordReset,
+  resetPasswordWithToken,
+} from "../services/authService";
 
 export const register = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
@@ -73,6 +79,31 @@ export const getMe = async (req: AuthRequest, res: Response, next: NextFunction)
           phone: user.phone,
         },
       },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const forgotPassword = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const result = await requestPasswordReset(req.body.email);
+    res.status(200).json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const resetPassword = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const { email, token, newPassword } = req.body;
+    const result = await resetPasswordWithToken(email, token, newPassword);
+    res.status(200).json({
+      success: true,
+      data: result,
     });
   } catch (error) {
     next(error);

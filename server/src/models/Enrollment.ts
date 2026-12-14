@@ -8,6 +8,7 @@ export interface IEnrollment extends Document {
   enrolledAt: Date;
   status: EnrollmentStatus;
   progress: number;
+  completedLessonIds: string[];
   completedAt?: Date;
   lastAccessedAt?: Date;
   createdAt: Date;
@@ -21,6 +22,7 @@ const EnrollmentSchema = new Schema<IEnrollment>(
     enrolledAt: { type: Date, default: Date.now },
     status: { type: String, enum: ["ACTIVE", "COMPLETED", "CANCELLED"], default: "ACTIVE" },
     progress: { type: Number, min: 0, max: 100, default: 0 },
+    completedLessonIds: { type: [String], default: [] },
     completedAt: { type: Date },
     lastAccessedAt: { type: Date, default: Date.now },
   },

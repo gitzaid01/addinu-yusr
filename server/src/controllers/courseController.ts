@@ -89,3 +89,68 @@ export const getCourseStudents = async (req: AuthRequest, res: Response, next: N
     next(error);
   }
 };
+
+export const addLesson = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const course = await courseService.addCourseLesson(req.params.id, req.body);
+    res.status(201).json({ success: true, data: course });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateLesson = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const course = await courseService.updateCourseLesson(req.params.id, req.params.lessonId, req.body);
+    res.status(200).json({ success: true, data: course });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteLesson = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const course = await courseService.deleteCourseLesson(req.params.id, req.params.lessonId);
+    res.status(200).json({ success: true, data: course });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const addMaterial = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const course = await courseService.addCourseMaterial(req.params.id, req.body);
+    res.status(201).json({ success: true, data: course });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteMaterial = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const course = await courseService.deleteCourseMaterial(req.params.id, req.params.materialId);
+    res.status(200).json({ success: true, data: course });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const downloadMaterial = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const material = await courseService.getCourseMaterialDownload(
+      req.params.id,
+      req.params.materialId,
+      req.user?.userId,
+      req.user?.role
+    );
+    const base64Data = material.fileData!.includes(",")
+      ? material.fileData!.split(",")[1]
+      : material.fileData!;
+    const buffer = Buffer.from(base64Data, "base64");
+    res.setHeader("Content-Type", material.mimeType || "application/octet-stream");
+    res.setHeader("Content-Disposition", `attachment; filename="${material.fileName || "material"}"`);
+    res.status(200).send(buffer);
+  } catch (error) {
+    next(error);
+  }
+};

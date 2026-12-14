@@ -6,20 +6,17 @@ export default function Footer() {
       {/* Top Footer Column Grid */}
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#e6e0d4]">
         {/* Col 1 */}
-        <div className="p-6 md:p-8">
-          <div className="font-serif font-bold text-sm text-[#14241c] uppercase tracking-wider mb-2">
+        <div className="p-6 md:p-8 text-center md:text-left">
+          <div className="font-serif font-bold text-sm text-[#14241c] uppercase tracking-normal mb-2">
             ADDINU YUSR INSTITUTE
           </div>
           <p className="text-xs text-gray-600 leading-relaxed mb-4 font-sans">
-            An institutional learning platform dedicated to structured sacred knowledge: Qur&apos;anic recitation, Tajweed, Arabic language, Seerah, Taharah, and live interactive group classrooms.
+            An institutional learning platform dedicated to structured sacred knowledge: Qur&apos;anic recitation, Tajweed, Arabic language, Seerah, Taharah, Sunnah Tarbiyah, Duas, and live one-to-one and group classes.
           </p>
-          <div className="text-[10px] font-bold uppercase text-gray-500 flex items-center space-x-2">
-            <span>ACADEMIC PORTAL V.2.0</span>
-          </div>
         </div>
 
         {/* Col 2 */}
-        <div className="p-6 md:p-8">
+        <div className="p-6 md:p-8 text-center md:text-left">
           <div className="text-[11px] font-bold text-gray-500 uppercase mb-4 tracking-wider">
             Offered Curricula
           </div>
@@ -43,7 +40,13 @@ export default function Footer() {
               <Link href="/courses" className="hover:text-[#166236] transition-colors">6. Hifz Course</Link>
             </li>
             <li>
-              <Link href="/courses" className="hover:text-[#166236] transition-colors">7. Group Classes (Qaida & Quran)</Link>
+              <Link href="/courses" className="hover:text-[#166236] transition-colors">7. Group Classes (Qaida &amp; Quran)</Link>
+            </li>
+            <li>
+              <Link href="/courses" className="hover:text-[#166236] transition-colors">8. Sunnah Tarbiyah</Link>
+            </li>
+            <li>
+              <Link href="/courses" className="hover:text-[#166236] transition-colors">9. Duas</Link>
             </li>
           </ul>
         </div>
@@ -90,12 +93,12 @@ export default function Footer() {
               </div>
               <div>
                 <a
-                  href="https://wa.me/918171432372"
+                  href="https://wa.me/966504781226"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center space-x-1.5 text-[#166236] hover:underline font-semibold"
                 >
-                  <span>WhatsApp: +91 8171432372</span>
+                  <span>WhatsApp: +966 50 478 1226</span>
                   <span>↗</span>
                 </a>
               </div>
@@ -124,8 +127,8 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Bottom Copyright bar */}
-      <div className="bg-[#14241c] text-emerald-100/70 text-[11px] p-4 px-6 sm:px-8 flex flex-wrap justify-between items-center gap-2">
+      {/* Bottom Copyright bar (extra right/bottom clearance for compact WhatsApp icon) */}
+      <div className="bg-[#14241c] text-emerald-100/70 text-[11px] p-4 px-6 sm:px-8 pr-20 pb-6 flex flex-wrap justify-between items-center gap-2">
         <div>
           © 1446-1447 Addinu Yusr Institute. All rights reserved.
         </div>

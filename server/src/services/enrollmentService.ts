@@ -41,9 +41,10 @@ export const enrollStudent = async (studentId: string, courseId: string) => {
 
   return Enrollment.create({
     studentId,
-    courseId,
+    courseId: course._id,
     status: "ACTIVE",
     progress: 0,
+    completedLessonIds: [],
     enrolledAt: new Date(),
   });
 };
@@ -86,4 +87,61 @@ export const updateEnrollmentStatus = async (
 
   await enrollment.save();
   return enrollment;
+};
+
+export const toggleStudentLessonProgress = async (
+  studentId: string,
+  courseIdOrCode: string,
+  lessonId: string,
+  completed: boolean
+) => {
+  let course: any = null;
+  if (mongoose.isValidObjectId(courseIdOrCode)) {
+    course = await Course.findById(courseIdOrCode);
+  }
+  if (!course) {
+    course = await Course.findOne({
+      $or: [
+        { code: courseIdOrCode.toUpperCase() },
+        { code: courseIdOrCode },
+        { slug: courseIdOrCode.toLowerCase() },
+        { slug: courseIdOrCode },
+      ],
+    });
+  }
+  if (!course) {
+    const error: any = new Error("Course not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const enrollment = await Enrollment.findOne({ studentId, courseId: course._id });
+  if (!enrollment) {
+    const error: any = new Error("You are not enrolled in this course");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  const set = new Set<string>(enrollment.completedLessonIds || []);
+  if (completed) {
+    set.add(lessonId);
+  } else {
+    set.delete(lessonId);
+  }
+  enrollment.completedLessonIds = Array.from(set);
+
+  const denominator =
+    Array.isArray(course.syllabus) && course.syllabus.length > 0
+      ? course.syllabus.length
+      : course.totalLessons || 1;
+  enrollment.progress = Math.min(100, Math.round((enrollment.completedLessonIds.length / denominator) * 100));
+  enrollment.lastAccessedAt = new Date();
+  await enrollment.save();
+
+  return {
+    enrollmentId: enrollment._id,
+    courseId: course._id,
+    progress: enrollment.progress,
+    completedLessonIds: enrollment.completedLessonIds,
+  };
 };

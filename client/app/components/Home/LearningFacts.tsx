@@ -3,7 +3,17 @@
 import { useState } from "react";
 import Link from "next/link";
 
-const CURRICULUM_DETAILS = [
+interface CurriculumItem {
+  id: string;
+  title: string;
+  arabic?: string;
+  audience: string;
+  description: string;
+  topics: string[];
+  detailsPending?: boolean;
+}
+
+const CURRICULUM_DETAILS: CurriculumItem[] = [
   {
     id: "nazrah",
     title: "1. Nazrah Qur'an Classes",
@@ -87,13 +97,31 @@ const CURRICULUM_DETAILS = [
     title: "7. Group Classes (Qaida, Quran & Tajweed)",
     arabic: "حلقات التعليم الجماعي",
     audience: "All Students & Cohorts",
-    description: "Structured live group meets where multiple students study together in a collaborative virtual circle under a qualified instructor.",
+    description: "Structured live group classes where students study together in a collaborative virtual circle under a qualified instructor.",
     topics: [
       "Group recitation practice and collective pronunciation exercises",
-      "Interactive live meets with individual turns and immediate feedback",
+      "Interactive live classes with individual turns and immediate feedback",
       "Collaborative peer learning encouraging consistent attendance",
-      "Separated male and female cohorts for student comfort",
+      "Separated male and female groups for student comfort",
     ],
+  },
+  {
+    id: "sunnah-tarbiyah",
+    title: "8. Sunnah Tarbiyah",
+    arabic: "التربية النبوية",
+    audience: "To be confirmed",
+    description: "Detailed course overview and syllabus topics for Sunnah Tarbiyah will be published by the institute.",
+    topics: [],
+    detailsPending: true,
+  },
+  {
+    id: "duas",
+    title: "9. Duas",
+    arabic: "الأدعية المأثورة",
+    audience: "To be confirmed",
+    description: "Detailed course overview and syllabus topics for Duas will be published by the institute.",
+    topics: [],
+    detailsPending: true,
   },
 ];
 
@@ -104,19 +132,19 @@ const FAQS = [
   },
   {
     q: "How are classes conducted?",
-    a: "Classes take place live via video conferencing (Google Meet / Zoom) in an interactive group setting where multiple students join together. Instructors share digital Mushaf texts, listen to student recitations, and provide direct corrections.",
+    a: "Classes take place live via video conferencing (Google Meet / Zoom) in both One-to-One private sessions and interactive Group Classes. Instructors share digital Mushaf texts, listen to student recitations, and provide direct corrections.",
   },
   {
-    q: "How many students attend each live meet?",
-    a: "Classes are conducted in collaborative group cohorts, giving students the benefit of active peer listening, collective recitation, and direct guidance from certified scholars.",
+    q: "Are both One-to-One and Group Classes available?",
+    a: "Yes. Students can choose One-to-One private instruction or join collaborative Group Classes under certified instructors.",
   },
   {
     q: "Are female instructors available for sisters and young children?",
     a: "Yes. We have qualified female scholars and Qari'ahs dedicated to teaching female students and children in a comfortable, supportive environment.",
   },
   {
-    q: "What if I miss a scheduled group class?",
-    a: "Class lesson notes and catch-up coordination are provided via the student portal so you can stay aligned with your cohort's curriculum.",
+    q: "What if I miss a scheduled class?",
+    a: "Class lesson notes and catch-up coordination are provided via the student portal so you can stay aligned with your curriculum.",
   },
   {
     q: "Do students receive certificates upon completion?",
@@ -129,17 +157,16 @@ export default function LearningFacts() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
-    <section className="bg-[#faf8f5] border-b border-[#e6e0d4] py-16">
+    <section className="bg-[#faf8f5] border-b border-[#e6e0d4] py-14 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        
         {/* Section 1: How Learning Works (4-Step Process) */}
         <div>
-          <div className="text-center max-w-2xl mx-auto mb-12">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
             <div className="inline-flex items-center space-x-2 text-xs font-sans font-semibold text-[#166236] uppercase tracking-wider mb-2">
               <span className="w-2 h-2 rounded-full bg-[#166236]"></span>
               <span>Educational Process</span>
             </div>
-            <h2 className="font-serif font-extrabold text-3xl sm:text-4xl text-[#14241c] tracking-tight">
+            <h2 className="font-serif font-extrabold text-2xl sm:text-4xl text-[#14241c] tracking-tight">
               How Learning Works at Addinu Yusr
             </h2>
             <p className="font-sans text-xs sm:text-sm text-gray-600 mt-2">
@@ -148,8 +175,8 @@ export default function LearningFacts() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div className="p-6 rounded-3xl border border-[#e6e0d4] bg-white shadow-xs">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-[#166236] font-serif font-bold text-lg flex items-center justify-center mb-4 border border-emerald-100">
+            <div className="p-6 rounded-3xl border border-[#e6e0d4] bg-white shadow-xs text-center sm:text-left">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-[#166236] font-serif font-bold text-lg flex items-center justify-center mb-4 border border-emerald-100 mx-auto sm:mx-0">
                 01
               </div>
               <h3 className="font-serif font-bold text-base text-[#14241c] mb-2">Level Assessment</h3>
@@ -158,8 +185,8 @@ export default function LearningFacts() {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl border border-[#e6e0d4] bg-white shadow-xs">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-[#166236] font-serif font-bold text-lg flex items-center justify-center mb-4 border border-emerald-100">
+            <div className="p-6 rounded-3xl border border-[#e6e0d4] bg-white shadow-xs text-center sm:text-left">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-[#166236] font-serif font-bold text-lg flex items-center justify-center mb-4 border border-emerald-100 mx-auto sm:mx-0">
                 02
               </div>
               <h3 className="font-serif font-bold text-base text-[#14241c] mb-2">Flexible Schedule</h3>
@@ -168,46 +195,46 @@ export default function LearningFacts() {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl border border-[#e6e0d4] bg-white shadow-xs">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-[#166236] font-serif font-bold text-lg flex items-center justify-center mb-4 border border-emerald-100">
+            <div className="p-6 rounded-3xl border border-[#e6e0d4] bg-white shadow-xs text-center sm:text-left">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-[#166236] font-serif font-bold text-lg flex items-center justify-center mb-4 border border-emerald-100 mx-auto sm:mx-0">
                 03
               </div>
-              <h3 className="font-serif font-bold text-base text-[#14241c] mb-2">Live Group Meets</h3>
+              <h3 className="font-serif font-bold text-base text-[#14241c] mb-2">One-to-One and Group Classes</h3>
               <p className="font-sans text-xs text-gray-600 leading-relaxed">
-                Interactive video meetings with fellow students. Participate in group recitation, listening exercises, and direct teacher corrections.
+                Choose personalized one-to-one sessions or interactive group classes with fellow students, featuring live recitation and direct teacher guidance.
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl border border-[#e6e0d4] bg-white shadow-xs">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-[#166236] font-serif font-bold text-lg flex items-center justify-center mb-4 border border-emerald-100">
+            <div className="p-6 rounded-3xl border border-[#e6e0d4] bg-white shadow-xs text-center sm:text-left">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-[#166236] font-serif font-bold text-lg flex items-center justify-center mb-4 border border-emerald-100 mx-auto sm:mx-0">
                 04
               </div>
-              <h3 className="font-serif font-bold text-base text-[#14241c] mb-2">Progress & Ijazah</h3>
+              <h3 className="font-serif font-bold text-base text-[#14241c] mb-2">Progress &amp; Certificate</h3>
               <p className="font-sans text-xs text-gray-600 leading-relaxed">
-                Regular attendance tracking and milestone reviews in the student portal, leading to formal certification upon course completion.
+                Regular attendance tracking and milestone reviews in the student portal, leading to an official certificate upon course completion.
               </p>
             </div>
           </div>
         </div>
 
         {/* Section 2: Interactive Curriculum Exploration */}
-        <div className="p-8 sm:p-10 rounded-3xl border border-[#e6e0d4] bg-white shadow-xs">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-6 border-b border-gray-100">
+        <div className="p-6 sm:p-10 rounded-3xl border border-[#e6e0d4] bg-white shadow-xs">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-6 border-b border-gray-100 text-center md:text-left">
             <div>
               <span className="text-xs font-sans font-semibold uppercase text-[#166236] tracking-wider">
                 Explore Curriculum Details
               </span>
               <h2 className="font-serif font-extrabold text-2xl sm:text-3xl text-[#14241c] mt-1">
-                Course Syllabus & Learning Outcomes
+                Course Syllabus &amp; Learning Outcomes
               </h2>
             </div>
             <span className="text-xs font-sans text-gray-500 mt-2 md:mt-0">
-              Select a course below to view exact topics covered
+              Select a course below to view topics covered
             </span>
           </div>
 
           <div className="grid lg:grid-cols-12 gap-8 items-start">
-            {/* List of 7 courses */}
+            {/* List of all 9 courses */}
             <div className="lg:col-span-5 space-y-2">
               {CURRICULUM_DETAILS.map((c) => (
                 <button
@@ -234,11 +261,28 @@ export default function LearningFacts() {
             {/* Selected course details box */}
             <div className="lg:col-span-7 rounded-2xl border border-[#e6e0d4] bg-[#faf8f5]/60 p-6 sm:p-8">
               <div className="mb-4 pb-4 border-b border-[#e6e0d4]">
-                <h3 className="font-serif font-bold text-xl text-[#14241c]">{selectedCourse.title}</h3>
-                <div className="font-arabic text-lg font-bold text-[#166236] mt-1 text-left">
-                  {selectedCourse.arabic}
+                {/* Matched English and Arabic font size & alignment within same boundaries */}
+                <h3 className="font-serif font-bold text-xl text-[#14241c] text-left leading-snug">
+                  {selectedCourse.title}
+                </h3>
+                {selectedCourse.arabic && (
+                  <div className="font-arabic font-bold text-xl text-[#166236] mt-1.5 text-left leading-snug">
+                    {selectedCourse.arabic}
+                  </div>
+                )}
+                <div className="text-xs text-gray-500 mt-2 text-left">
+                  Target Audience: <strong className="text-[#14241c]">{selectedCourse.audience}</strong>
                 </div>
-                <div className="text-xs text-gray-500 mt-1">Target Audience: <strong className="text-[#14241c]">{selectedCourse.audience}</strong></div>
+              </div>
+
+              {/* Clearly highlighted Class Formats Banner */}
+              <div className="mb-5 rounded-xl bg-emerald-50 border border-[#166236]/25 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#166236] uppercase tracking-wide">
+                  ✓ Both One-to-One &amp; Group Classes Available
+                </span>
+                <span className="text-[11px] font-semibold text-[#14241c] bg-white px-2.5 py-0.5 rounded-full border border-emerald-200">
+                  Live Online Instruction
+                </span>
               </div>
 
               <p className="font-sans text-xs sm:text-sm text-gray-700 leading-relaxed mb-6">
@@ -247,21 +291,27 @@ export default function LearningFacts() {
 
               <div>
                 <h4 className="font-sans font-bold text-xs uppercase tracking-wider text-[#166236] mb-3">
-                  Key Topics & Practical Syllabus:
+                  Key Topics &amp; Practical Syllabus:
                 </h4>
-                <div className="space-y-2.5">
-                  {selectedCourse.topics.map((t, i) => (
-                    <div key={i} className="flex items-start space-x-2.5 text-xs text-gray-700 font-sans">
-                      <span className="text-[#166236] font-bold mt-0.5">✓</span>
-                      <span>{t}</span>
-                    </div>
-                  ))}
-                </div>
+                {selectedCourse.detailsPending ? (
+                  <div className="rounded-xl border border-[#e6e0d4] bg-white p-4 text-xs text-gray-600">
+                    Detailed syllabus topics for this course are pending confirmation from the academic team and will appear once published in the curriculum directory.
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {selectedCourse.topics.map((t, i) => (
+                      <div key={i} className="flex items-start space-x-2.5 text-xs text-gray-700 font-sans">
+                        <span className="text-[#166236] font-bold mt-0.5">✓</span>
+                        <span>{t}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="mt-8 pt-6 border-t border-[#e6e0d4] flex flex-col sm:flex-row items-center justify-between gap-4">
-                <span className="text-xs text-gray-500 font-sans">
-                  Available in 1-on-1 private tuition and small groups.
+                <span className="text-xs font-semibold text-[#166236] font-sans">
+                  Available in One-to-One &amp; Group Classes
                 </span>
                 <Link
                   href="/courses"
@@ -281,7 +331,7 @@ export default function LearningFacts() {
               <span className="w-2 h-2 rounded-full bg-[#166236]"></span>
               <span>Common Inquiries</span>
             </div>
-            <h2 className="font-serif font-extrabold text-3xl sm:text-4xl text-[#14241c] tracking-tight">
+            <h2 className="font-serif font-extrabold text-2xl sm:text-4xl text-[#14241c] tracking-tight">
               Frequently Asked Questions
             </h2>
             <p className="font-sans text-xs sm:text-sm text-gray-600 mt-2">
@@ -314,7 +364,6 @@ export default function LearningFacts() {
             ))}
           </div>
         </div>
-
       </div>
     </section>
   );

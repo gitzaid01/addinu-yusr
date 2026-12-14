@@ -22,6 +22,7 @@ interface PublishedItem {
 export default function DailyVerse() {
   const [items, setItems] = useState<PublishedItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   useEffect(() => {
@@ -29,13 +30,15 @@ export default function DailyVerse() {
   }, []);
 
   const fetchPublished = async () => {
+    setLoading(true);
+    setError(null);
     try {
       const data = await contentService.getPublishedContent();
       if (Array.isArray(data)) {
         setItems(data);
       }
-    } catch (err) {
-      console.error("Failed to load admin published content:", err);
+    } catch (err: any) {
+      setError(err?.message || "Unable to load published content right now.");
     } finally {
       setLoading(false);
     }
@@ -92,8 +95,22 @@ export default function DailyVerse() {
           </div>
         )}
 
+        {/* Error State */}
+        {!loading && error && (
+          <div className="rounded-3xl border border-amber-200 bg-amber-50/70 p-10 text-center font-sans text-xs text-amber-900 shadow-xs space-y-3">
+            <p className="font-semibold">{error}</p>
+            <button
+              type="button"
+              onClick={fetchPublished}
+              className="bg-[#166236] text-white px-4 py-2 rounded-xl font-semibold text-xs hover:bg-[#114e2a] transition-colors cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
         {/* Empty State: Only displays content published by the admin */}
-        {!loading && items.length === 0 && (
+        {!loading && !error && items.length === 0 && (
           <div className="rounded-3xl border border-[#e6e0d4] bg-white p-10 sm:p-14 text-center shadow-xs">
             <div className="w-12 h-12 rounded-full bg-emerald-50 text-[#166236] flex items-center justify-center mx-auto mb-4 border border-emerald-100 text-xl font-serif">
               ✦
