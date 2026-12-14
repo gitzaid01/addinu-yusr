@@ -8,6 +8,8 @@ export interface CreateCompletionInput {
   courseId: string;
   approvedBy: string;
   completionPercentage?: number;
+  certificateType?: string;
+  awardReason?: string;
   remarks?: string;
 }
 
@@ -34,10 +36,10 @@ export const createCompletionRecord = async (input: CreateCompletionInput) => {
     throw error;
   }
 
-  // Generate unique certificate number e.g. IIS-2026-000123
+  // Generate unique certificate number e.g. AY-2026-000123
   const year = new Date().getFullYear();
   const randomNum = Math.floor(100000 + Math.random() * 900000);
-  const certificateNumber = `IIS-${year}-${randomNum}`;
+  const certificateNumber = `AY-${year}-${randomNum}`;
 
   const completionRecord = await CompletionRecord.create({
     studentId: input.studentId,
@@ -45,6 +47,8 @@ export const createCompletionRecord = async (input: CreateCompletionInput) => {
     completionDate: new Date(),
     completionPercentage: input.completionPercentage || 100,
     approvedBy: input.approvedBy,
+    certificateType: input.certificateType || "Certificate of Completion",
+    awardReason: input.awardReason || "Successfully completed all course modules and assessments.",
     remarks: input.remarks,
     certificateNumber,
   });

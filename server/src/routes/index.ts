@@ -7,6 +7,7 @@ import completionRoutes from "./completionRoutes";
 import contentRoutes from "./contentRoutes";
 import dashboardRoutes from "./dashboardRoutes";
 import studentRoutes from "./studentRoutes";
+import communityRoutes from "./communityRoutes";
 
 const router = Router();
 
@@ -18,5 +19,6 @@ router.use("/", completionRoutes);
 router.use("/", contentRoutes);
 router.use("/", dashboardRoutes);
 router.use("/", studentRoutes);
+router.use("/", communityRoutes);
 
 export default router;

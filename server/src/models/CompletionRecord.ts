@@ -6,6 +6,8 @@ export interface ICompletionRecord extends Document {
   completionDate: Date;
   completionPercentage: number;
   approvedBy: mongoose.Types.ObjectId;
+  certificateType: string;
+  awardReason?: string;
   remarks?: string;
   certificateNumber: string;
   createdAt: Date;
@@ -18,6 +20,8 @@ const CompletionRecordSchema = new Schema<ICompletionRecord>(
     completionDate: { type: Date, default: Date.now },
     completionPercentage: { type: Number, required: true, default: 100 },
     approvedBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    certificateType: { type: String, required: true, trim: true, default: "Certificate of Completion" },
+    awardReason: { type: String, trim: true, default: "Successfully completed the course requirements and assessment." },
     remarks: { type: String, trim: true },
     certificateNumber: { type: String, required: true, unique: true },
   },

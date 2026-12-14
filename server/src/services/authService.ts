@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { User, IUser } from "../models/User";
 import { UserRole } from "../types";
@@ -105,4 +106,62 @@ export const loginUser = async (input: LoginInput) => {
 
 export const getUserById = async (id: string) => {
   return User.findById(id);
+};
+
+export const requestPasswordReset = async (emailInput: string) => {
+  const email = emailInput.trim().toLowerCase();
+  const user = await User.findOne({ email });
+
+  if (!user) {
+    const error: any = new Error("No account found with that email address");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const rawCode = String(crypto.randomInt(100000, 999999));
+  const tokenHash = crypto.createHash("sha256").update(rawCode).digest("hex");
+
+  user.resetPasswordToken = tokenHash;
+  user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+  await user.save();
+
+  const hasEmailTransport = Boolean(process.env.SMTP_HOST);
+  // If no SMTP transport is configured, provide one-time code for self-service verification on non-admin accounts
+  // or when not in strict SMTP mode so the reset workflow can be completed end-to-end.
+  const canExposePreview = !hasEmailTransport && (user.role !== "ADMIN" || process.env.NODE_ENV !== "production");
+
+  return {
+    message: hasEmailTransport
+      ? "A 6-digit password reset code has been sent to your email."
+      : user.role === "ADMIN" && process.env.NODE_ENV === "production"
+      ? "Reset code generated. Please contact the system administrator or configure SMTP to receive admin reset codes."
+      : "Verification code generated (email delivery is not configured on this server).",
+    ...(canExposePreview ? { resetCode: rawCode } : {}),
+    expiresInMinutes: 15,
+  };
+};
+
+export const resetPasswordWithToken = async (emailInput: string, tokenInput: string, newPassword: string) => {
+  const email = emailInput.trim().toLowerCase();
+  const tokenHash = crypto.createHash("sha256").update(tokenInput.trim()).digest("hex");
+
+  const user = await User.findOne({
+    email,
+    resetPasswordToken: tokenHash,
+    resetPasswordExpires: { $gt: new Date() },
+  });
+
+  if (!user) {
+    const error: any = new Error("Invalid or expired password reset verification code");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const salt = await bcrypt.genSalt(10);
+  user.passwordHash = await bcrypt.hash(newPassword.trim(), salt);
+  user.resetPasswordToken = undefined;
+  user.resetPasswordExpires = undefined;
+  await user.save();
+
+  return { message: "Password has been reset successfully. You can now log in with your new password." };
 };

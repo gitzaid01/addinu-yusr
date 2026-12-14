@@ -80,15 +80,15 @@ export default function CourseDetailPage() {
           </div>
 
           {/* Right Isnad Topology Wireframe Card */}
-          <div className="lg:col-span-4 rounded-3xl bg-[#14241c] text-white p-6 flex flex-col justify-between shadow-xs border border-[#14241c]">
+          <div className="lg:col-span-4 rounded-3xl bg-white text-[#14241c] p-6 flex flex-col justify-between shadow-xs border border-[#e6e0d4]">
             <div>
-              <div className="flex justify-between items-center font-sans text-xs border-b border-emerald-900 pb-2 mb-3">
-                <span className="text-emerald-300 font-bold">ISNAD TOPOLOGY MATRIX</span>
-                <span className="text-gray-400">CANON V.2</span>
+              <div className="flex justify-between items-center font-sans text-xs border-b border-[#e6e0d4] pb-2 mb-3">
+                <span className="text-[#166236] font-bold">ISNAD TOPOLOGY MATRIX</span>
+                <span className="text-gray-500">CANON V.2</span>
               </div>
 
               {/* Transmission Graph */}
-              <div className="bg-[#1e3328] border border-emerald-900/60 rounded-2xl p-4 aspect-[16/9] flex items-center justify-center relative mb-4">
+              <div className="bg-[#166236] border border-[#166236] rounded-2xl p-4 aspect-[16/9] flex items-center justify-center relative mb-4">
                 <svg viewBox="0 0 200 100" className="w-full h-full text-emerald-400">
                   {/* Lines connecting nodes */}
                   <line x1="30" y1="50" x2="70" y2="25" stroke="currentColor" strokeWidth="1.5" />
@@ -408,7 +408,7 @@ export default function CourseDetailPage() {
               <div className="bg-gray-50/70 border border-gray-100 rounded-2xl p-4 mb-4 text-xs">
                 <div className="font-bold text-[#166236] uppercase mb-1">📜 ACCREDITATION GUARANTEE</div>
                 <p className="text-[11px] text-gray-600 leading-relaxed font-sans">
-                  Upon completion of written assessment and oral sanad examination, an accredited certificate (Ijazah fi Fahm al-Muqaddimah) is granted with verified lineage to the author.
+                  Upon completion of written assessment and oral review, an official Certificate of Completion from Addinu Yusr Institute is granted.
                 </p>
               </div>
 

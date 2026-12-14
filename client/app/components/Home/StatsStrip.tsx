@@ -1,17 +1,17 @@
 const STATS = [
   {
     index: "01",
-    value: "07",
+    value: "09",
     label: "Core Academic Pathways",
-    description: "From beginner Qaida to advanced Tajweed and Arabic grammar.",
+    description: "From beginner Qaida to Tajweed, Arabic grammar, Sunnah Tarbiyah, and Duas.",
     tags: ["QUR'AN", "TAJWEED", "ARABIC", "SEERAH"],
   },
   {
     index: "02",
-    value: "Cohorts",
-    label: "Live Group Meets",
-    description: "Interactive classroom meets where multiple students learn and recite together.",
-    tags: ["SHARED LEARNING", "ACTIVE MEETS"],
+    value: "Classes",
+    label: "One-to-One & Group Classes",
+    description: "Interactive live classes where students learn individually or in collaborative peer groups.",
+    tags: ["SHARED LEARNING", "ACTIVE CLASSES"],
   },
   {
     index: "03",
@@ -26,7 +26,6 @@ const STATS = [
     label: "Worldwide Availability",
     description: "Flexible morning and evening slots accommodating any timezone.",
     tags: ["MALE & FEMALE INSTRUCTORS", "ALL AGES"],
-    highlight: true,
   },
 ];
 
@@ -38,10 +37,10 @@ export default function StatsStrip() {
           {STATS.map((stat) => (
             <div
               key={stat.index}
-              className="p-6 rounded-3xl border border-[#e6e0d4] bg-white hover:border-[#166236]/30 hover:shadow-xs transition-all duration-200 flex flex-col justify-between"
+              className="p-6 rounded-3xl border border-[#e6e0d4] bg-white hover:border-[#166236]/30 hover:shadow-xs transition-all duration-200 flex flex-col justify-between text-center sm:text-left"
             >
               {/* Header info */}
-              <div className="flex justify-between items-center text-[11px] font-sans font-medium text-gray-500 mb-4">
+              <div className="flex justify-center sm:justify-between items-center text-[11px] font-sans font-medium text-gray-500 mb-4">
                 <span>FACULTY PILLAR // {stat.index}</span>
               </div>
 
@@ -58,16 +57,12 @@ export default function StatsStrip() {
                 </p>
               </div>
 
-              {/* Tags */}
-              <div className="flex flex-wrap gap-1.5 pt-2 border-t border-gray-100">
+              {/* Tags - Consistent style and colour scheme across all four pillars */}
+              <div className="flex flex-wrap justify-center sm:justify-start gap-1.5 pt-2 border-t border-gray-100">
                 {stat.tags.map((tag) => (
                   <span
                     key={tag}
-                    className={`text-[9px] font-sans font-bold uppercase px-2.5 py-0.5 rounded-full ${
-                      stat.highlight
-                        ? "bg-[#166236] text-white"
-                        : "bg-[#faf8f5] text-[#14241c] border border-[#e6e0d4]"
-                    }`}
+                    className="text-[9px] font-sans font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#166236] border border-emerald-200"
                   >
                     {tag}
                   </span>

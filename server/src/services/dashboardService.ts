@@ -15,10 +15,11 @@ export const getStudentDashboardData = async (studentId: string) => {
   }
 
   const enrollments = await Enrollment.find({ studentId }).populate("courseId");
+  const validEnrollments = enrollments.filter((e: any) => e.courseId != null);
 
-  const enrolledCount = enrollments.length;
-  const completedEnrollments = enrollments.filter((e) => e.status === "COMPLETED");
-  const activeEnrollments = enrollments.filter((e) => e.status === "ACTIVE");
+  const enrolledCount = validEnrollments.length;
+  const completedEnrollments = validEnrollments.filter((e) => e.status === "COMPLETED");
+  const activeEnrollments = validEnrollments.filter((e) => e.status === "ACTIVE");
 
   const attendanceSummary = await getStudentAttendanceSummary(studentId);
 
@@ -30,6 +31,12 @@ export const getStudentDashboardData = async (studentId: string) => {
       code: course.code,
       title: course.title,
       dept: course.dept,
+      level: course.level,
+      duration: course.duration,
+      totalLessons: course.totalLessons,
+      syllabusCount: Array.isArray(course.syllabus) ? course.syllabus.length : 0,
+      materialsCount: Array.isArray(course.materials) ? course.materials.length : 0,
+      completedLessonIds: e.completedLessonIds || [],
       primaryText: course.primaryText,
       description: course.description,
       progress: e.progress,
@@ -45,19 +52,50 @@ export const getStudentDashboardData = async (studentId: string) => {
       courseId: course._id,
       code: course.code,
       title: course.title,
+      level: course.level,
       completedAt: e.completedAt,
+      progress: e.progress,
     };
   });
 
+  const completionRecords = await CompletionRecord.find({ studentId })
+    .populate("courseId", "title code dept")
+    .populate("approvedBy", "name")
+    .sort({ completionDate: -1 });
+
+  const certificates = completionRecords.map((rec: any) => ({
+    id: rec._id,
+    certificateNumber: rec.certificateNumber,
+    certificateType: rec.certificateType || "Certificate of Completion",
+    awardReason: rec.awardReason || rec.remarks || "Successfully completed the course curriculum and assessment.",
+    remarks: rec.remarks,
+    completionPercentage: rec.completionPercentage,
+    completionDate: rec.completionDate,
+    courseTitle: rec.courseId?.title || "Course",
+    courseCode: rec.courseId?.code || "",
+    approvedBy: rec.approvedBy?.name || "Administration",
+  }));
+
   const recentAttendance = await Attendance.find({ studentId })
     .populate("courseId", "title code")
-    .sort({ date: -1 })
-    .limit(5);
+    .sort({ date: -1 });
 
-  const recentActivity = recentAttendance.map((a: any) => ({
+  const attendanceRecords = recentAttendance.map((a: any) => ({
+    id: a._id,
+    courseId: a.courseId?._id,
+    courseTitle: a.courseId?.title || "Course",
+    courseCode: a.courseId?.code || "",
+    date: a.date,
+    status: a.status,
+    remarks: a.remarks || "",
+  }));
+
+  const recentActivity = recentAttendance.slice(0, 10).map((a: any) => ({
     id: a._id,
     type: "ATTENDANCE",
     title: `Attendance marked: ${a.status} in ${a.courseId?.title || "Course"}`,
+    courseCode: a.courseId?.code || "",
+    remarks: a.remarks || "",
     date: a.date,
     status: a.status,
   }));
@@ -82,9 +120,16 @@ export const getStudentDashboardData = async (studentId: string) => {
       completedCourses: completedEnrollments.length,
       activeCourses: activeEnrollments.length,
       averageAttendance: attendanceSummary.attendancePercentage,
+      presentClasses: attendanceSummary.present,
+      absentClasses: attendanceSummary.absent,
+      lateClasses: attendanceSummary.late,
+      excusedClasses: attendanceSummary.excused,
+      totalClassesMarked: attendanceSummary.totalClasses,
     },
     currentCourses,
     completedCourses: completedCoursesList,
+    certificates,
+    attendanceRecords,
     recentActivity,
     upcomingClasses,
   };

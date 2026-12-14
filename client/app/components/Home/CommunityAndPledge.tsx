@@ -6,11 +6,10 @@ export default function CommunityAndPledge() {
         <div className="lg:col-span-7 rounded-3xl bg-[#14241c] text-white p-6 md:p-8 flex flex-col justify-between shadow-xs border border-[#14241c]">
           <div>
             {/* Header info */}
-            <div className="flex justify-between items-center text-xs font-sans text-emerald-200/80 border-b border-emerald-900 pb-3 mb-6">
+            <div className="flex justify-center sm:justify-between items-center text-xs font-sans text-emerald-200/80 border-b border-emerald-900 pb-3 mb-6">
               <div className="flex items-center space-x-2">
                 <span>Student Community Forum // Academic Discussion</span>
               </div>
-              <span className="text-emerald-300/60">Thread #4482</span>
             </div>
 
             {/* Question title */}
@@ -61,7 +60,7 @@ export default function CommunityAndPledge() {
         </div>
 
         {/* Rigor & Privacy Pledge Column (5 cols) */}
-        <div className="lg:col-span-5 rounded-3xl border border-[#e6e0d4] bg-white p-6 md:p-8 flex flex-col justify-between shadow-xs">
+        <div className="lg:col-span-5 rounded-3xl border border-[#e6e0d4] bg-white p-6 md:p-8 flex flex-col justify-between shadow-xs text-center sm:text-left">
           <div>
             <div className="bg-[#166236] text-white px-3.5 py-1 text-xs font-sans font-semibold uppercase inline-block mb-4 rounded-full shadow-xs">
               Academic Standards
@@ -75,7 +74,7 @@ export default function CommunityAndPledge() {
               Addinu Yusr is founded upon traditional Islamic pedagogical values: sincere intention, accuracy, patient mentorship, and respect between teacher and student.
             </p>
 
-            <ul className="space-y-3 font-sans text-xs text-gray-700 mb-6">
+            <ul className="space-y-3 font-sans text-xs text-gray-700 mb-6 text-left">
               <li className="flex items-start space-x-2.5">
                 <span className="text-[#166236] font-bold mt-0.5">✓</span>
                 <span><strong>Authentic Teaching:</strong> Learn under certified instructors with direct chains of transmission in Tajweed and classical texts.</span>

@@ -9,10 +9,7 @@ export default function AdmissionsCta() {
           <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none"></div>
 
           {/* Text Left */}
-          <div className="max-w-2xl relative z-10">
-            <div className="bg-white/15 text-white font-sans text-xs font-semibold uppercase px-4 py-1.5 inline-block mb-4 rounded-full backdrop-blur-xs">
-              Admissions Open • Flexible Scheduling
-            </div>
+          <div className="max-w-2xl relative z-10 text-center lg:text-left mx-auto lg:mx-0">
             <h2 className="font-serif font-extrabold text-2xl sm:text-4xl lg:text-5xl text-white tracking-tight leading-tight mb-4">
               Begin Your Learning Journey with Addinu Yusr
             </h2>

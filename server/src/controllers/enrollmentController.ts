@@ -70,3 +70,19 @@ export const getStudentEnrollmentById = async (req: AuthRequest, res: Response, 
     next(error);
   }
 };
+
+export const updateStudentLessonProgress = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const studentId = req.user!.userId;
+    const { lessonId, completed } = req.body;
+    const result = await enrollmentService.toggleStudentLessonProgress(
+      studentId,
+      req.params.courseId,
+      lessonId,
+      completed
+    );
+    res.status(200).json({ success: true, data: result });
+  } catch (error) {
+    next(error);
+  }
+};
